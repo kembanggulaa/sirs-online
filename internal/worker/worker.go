@@ -70,7 +70,7 @@ func processJob(job Job) {
 
 	// ─── Step 4: Pre-fetch mapping id_t_tt dari Kemenkes ─────────────────────
 	// Key: "{id_tt}|{ruang}" → Value: id_t_tt (ID unik record di server Kemenkes)
-	idTttMap, fetchErr := FetchFasyankesMapping(client, cfg)
+	idTttMap, fetchErr := fetchFasyankesMapping(client, cfg)
 	if fetchErr != nil {
 		logger.Warn("Gagal mengambil mapping id_t_tt dari GET /Fasyankes: %v", fetchErr)
 		logger.Warn("Sync tetap berjalan — ruangan yg id_t_tt-nya tidak ditemukan akan di-skip")
@@ -150,12 +150,12 @@ func processJob(job Job) {
 	logger.Info("=== SIKLUS SYNC SELESAI ===")
 }
 
-// ─── FetchFasyankesMapping ───────────────────────────────────────────────────
+// ─── fetchFasyankesMapping ───────────────────────────────────────────────────
 
-// FetchFasyankesMapping melakukan GET ke {API_URL}/Fasyankes dan membangun mapping
+// fetchFasyankesMapping melakukan GET ke {API_URL}/Fasyankes dan membangun mapping
 // key "{id_tt}|{ruang}" → id_t_tt.
 // id_t_tt adalah ID unik record di server Kemenkes yang wajib disertakan saat PUT.
-func FetchFasyankesMapping(client *resty.Client, cfg *config.Config) (map[string]string, error) {
+func fetchFasyankesMapping(client *resty.Client, cfg *config.Config) (map[string]string, error) {
 	url := fmt.Sprintf("%s/Fasyankes", cfg.API.URL)
 	timestamp := strconv.FormatInt(time.Now().UTC().Unix(), 10)
 

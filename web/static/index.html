@@ -385,9 +385,6 @@
               <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">↑</span>
               Update TT (PUT)
             </h3>
-            <p x-show="putForm.id_t_tt" class="text-xs text-gray-400 mb-3">
-              ID record Kemenkes: <span class="font-mono" x-text="putForm.id_t_tt"></span>
-            </p>
             <form @submit.prevent="putTempat()">
               <template x-for="field in formFields" :key="field.key">
                 <div class="mb-3">
@@ -997,7 +994,7 @@
           { key: 'covid',               label: 'COVID (0/1)',          placeholder: '0',                          required: false },
         ],
         postForm: { id_tt: '', ruang: '', jumlah_ruang: '1', jumlah: '', terpakai: '', terpakai_suspek: '0', terpakai_konfirmasi: '0', antrian: '0', covid: '0' },
-        putForm:  { id_t_tt: '', id_tt: '', ruang: '', jumlah_ruang: '1', jumlah: '', terpakai: '', terpakai_suspek: '0', terpakai_konfirmasi: '0', antrian: '0', covid: '0' },
+        putForm:  { id_tt: '', ruang: '', jumlah_ruang: '1', jumlah: '', terpakai: '', terpakai_suspek: '0', terpakai_konfirmasi: '0', antrian: '0', covid: '0' },
         posting: false, postMessage: '', postSuccess: false,
         putting: false,  putMessage: '',  putSuccess: false,
 
@@ -1182,7 +1179,6 @@
         gunakanUntukPUT(fs) {
           // Salin data ke form PUT lalu pindah ke Tab Manajemen TT (index 3)
           this.putForm = {
-            id_t_tt:             String(fs.id_t_tt ?? ''),
             id_tt:               String(fs.id_tt ?? fs.id ?? fs.kode_tt ?? ''),
             ruang:               fs.ruang || fs.nama_ruang || fs.tt || fs.nama_tt || '',
             jumlah_ruang:        String(fs.jumlah_ruang ?? '1'),
