@@ -106,7 +106,7 @@ func (h *ProxyHandler) makeForwardHandler(method, url string) http.HandlerFunc {
 			mapping, err := worker.FetchFasyankesMapping(client, h.cfg)
 			if err != nil {
 				logger.Error("[PROXY] Gagal mengambil mapping id_t_tt: %v", err)
-				writeJSON(c, http.StatusBadGateway, map[string]string{
+				writeJSON(w, http.StatusBadGateway, map[string]string{
 					"error": "Gagal mengambil data Fasyankes: " + err.Error(),
 				})
 				return
@@ -114,7 +114,7 @@ func (h *ProxyHandler) makeForwardHandler(method, url string) http.HandlerFunc {
 
 			idTtt, found := mapping[body["id_tt"]+"|"+body["ruang"]]
 			if !found {
-				writeJSON(c, http.StatusBadRequest, map[string]string{
+				writeJSON(w, http.StatusBadRequest, map[string]string{
 					"error": "Data ruang tidak ditemukan di Kemenkes. Gunakan tombol \"Gunakan PUT\" dari Master Fasyankes.",
 				})
 				return
