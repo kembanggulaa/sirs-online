@@ -100,6 +100,28 @@ func (h *ProxyHandler) makeForwardHandler(method, url string) gin.HandlerFunc {
 		client := worker.NewKemenkesClient(h.cfg.Operational.TLSSkipVerify)
 		timestamp := strconv.FormatInt(time.Now().UTC().Unix(), 10)
 
+		// PUT butuh id_t_tt (ID unik record); form manual hanya mengirim id_tt.
+		if method == http.MethodPut && body["id_t_tt"] == "" {
+			mapping, err := worker.FetchFasyankesMapping(client, h.cfg)
+			if err != nil {
+				logger.Error("[PROXY] Gagal mengambil mapping id_t_tt: %v", err)
+				writeJSON(c, http.StatusBadGateway, map[string]string{
+					"error": "Gagal mengambil data Fasyankes: " + err.Error(),
+				})
+				return
+			}
+
+			idTtt, found := mapping[body["id_tt"]+"|"+body["ruang"]]
+			if !found {
+				writeJSON(c, http.StatusBadRequest, map[string]string{
+					"error": "Data ruang tidak ditemukan di Kemenkes. Gunakan tombol \"Gunakan PUT\" dari Master Fasyankes.",
+				})
+				return
+			}
+
+			body["id_t_tt"] = idTtt
+		}
+
 		logger.Info("[PROXY] %s %s", method, url)
 
 		resp, err := client.R().
