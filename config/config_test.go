@@ -2,6 +2,7 @@ package config
 
 import (
 	"testing"
+	"time"
 )
 
 func TestLoad_EnvironmentVariables(t *testing.T) {
@@ -14,6 +15,7 @@ func TestLoad_EnvironmentVariables(t *testing.T) {
 	t.Setenv("API_RS_ID", "RS-TEST-001")
 	t.Setenv("DASHBOARD_ORIGIN", "http://localhost:3000")
 	t.Setenv("EXECUTIVE_API_URL", "https://executive.example.com")
+	t.Setenv("SYNC_INTERVAL_MINUTES", "5")
 
 	cfg := Load()
 
@@ -28,6 +30,9 @@ func TestLoad_EnvironmentVariables(t *testing.T) {
 	}
 	if cfg.Operational.TLSSkipVerify != true {
 		t.Error("expected Operational.TLSSkipVerify to be true")
+	}
+	if cfg.Operational.SyncInterval != 5*time.Minute {
+		t.Errorf("expected Operational.SyncInterval to be 5m, got %v", cfg.Operational.SyncInterval)
 	}
 
 	// API sub-struct
@@ -60,5 +65,15 @@ func TestLoad_Defaults(t *testing.T) {
 
 	if cfg.Database.Port != 0 {
 		t.Errorf("expected DB_PORT to fallback to 0 when empty, got %d", cfg.Database.Port)
+	}
+}
+
+func TestLoad_SyncIntervalFallback(t *testing.T) {
+	t.Setenv("SYNC_INTERVAL_MINUTES", "0")
+
+	cfg := Load()
+
+	if cfg.Operational.SyncInterval != 2*time.Hour {
+		t.Errorf("expected fallback 2h, got %v", cfg.Operational.SyncInterval)
 	}
 }
