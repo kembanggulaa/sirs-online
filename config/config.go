@@ -3,7 +3,6 @@ package config
 import (
 	"log"
 	"strings"
-	"time"
 
 	"github.com/spf13/viper"
 )
@@ -27,12 +26,12 @@ type APIConfig struct {
 
 // OperationalConfig menyimpan konfigurasi operasional server dan worker
 type OperationalConfig struct {
-	AppPort       int
-	SyncInterval  time.Duration
-	RetryMax      int
-	LogFile       string
-	TLSSkipVerify bool
-	OrgUnitCode   string
+	AppPort           int
+	SyncIntervalHours int
+	RetryMax          int
+	LogFile           string
+	TLSSkipVerify     bool
+	OrgUnitCode       string
 }
 
 // SecurityConfig menyimpan konfigurasi sistem keamanan seperti CORS dan request body
@@ -64,12 +63,6 @@ func Load() *Config {
 		log.Printf("[WARN] Tidak bisa membaca .env: %v \u2014 menggunakan environment variable", err)
 	}
 
-	// Default 2 jam agar perilaku lama tetap sama saat variabel belum diisi.
-	syncInterval := time.Duration(viper.GetInt("SYNC_INTERVAL_MINUTES")) * time.Minute
-	if syncInterval <= 0 {
-		syncInterval = 2 * time.Hour
-	}
-
 	return &Config{
 		Database: DatabaseConfig{
 			Host: viper.GetString("DB_HOST"),
@@ -85,12 +78,12 @@ func Load() *Config {
 			ExecutiveURL: viper.GetString("EXECUTIVE_API_URL"),
 		},
 		Operational: OperationalConfig{
-			AppPort:       viper.GetInt("APP_PORT"),
-			SyncInterval:  syncInterval,
-			RetryMax:      viper.GetInt("RETRY_MAX"),
-			LogFile:       viper.GetString("LOG_FILE"),
-			TLSSkipVerify: viper.GetBool("TLS_SKIP_VERIFY"),
-			OrgUnitCode:   viper.GetString("ORG_UNIT_CODE"),
+			AppPort:           viper.GetInt("APP_PORT"),
+			SyncIntervalHours: viper.GetInt("SYNC_INTERVAL_HOURS"),
+			RetryMax:          viper.GetInt("RETRY_MAX"),
+			LogFile:           viper.GetString("LOG_FILE"),
+			TLSSkipVerify:     viper.GetBool("TLS_SKIP_VERIFY"),
+			OrgUnitCode:       viper.GetString("ORG_UNIT_CODE"),
 		},
 		Security: SecurityConfig{
 			DashboardOrigin: viper.GetString("DASHBOARD_ORIGIN"),

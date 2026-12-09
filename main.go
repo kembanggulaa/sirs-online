@@ -84,8 +84,8 @@ func run(ctx context.Context) {
 	defer logger.Close()
 
 	logger.Info("=== SIRS Online Bridging V3 start ===")
-	logger.Info("PORT=%d | INTERVAL=%v | LOG=%s | TLS_SKIP_VERIFY=%v",
-		cfg.Operational.AppPort, cfg.Operational.SyncInterval, cfg.Operational.LogFile, cfg.Operational.TLSSkipVerify)
+	logger.Info("PORT=%d | INTERVAL=%dj | LOG=%s | TLS_SKIP_VERIFY=%v",
+		cfg.Operational.AppPort, cfg.Operational.SyncIntervalHours, cfg.Operational.LogFile, cfg.Operational.TLSSkipVerify)
 
 	// 3. Koneksi ke SQL Server SIMRS
 	dsn := fmt.Sprintf(

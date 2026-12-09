@@ -40,7 +40,7 @@ func NewDispatcher(repo repository.BedRepositoryInterface, cfg *config.Config) *
 // StartWithContext memulai Ticker otomatis dan menghentikannya saat ctx selesai.
 // Harus dipanggil di goroutine terpisah.
 func (d *Dispatcher) StartWithContext(ctx context.Context) {
-	interval := d.cfg.Operational.SyncInterval
+	interval := time.Duration(d.cfg.Operational.SyncIntervalHours) * time.Hour
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
